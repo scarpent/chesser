@@ -17,3 +17,6 @@ use_parentheses = true
 line_length = 88
 skip = [".venv"]
 known_third_party = ["chess.pgn"]
+
+[tool.pip-tools]
+strip_extras = true
