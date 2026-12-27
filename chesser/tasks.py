@@ -1,5 +1,6 @@
 import gzip
 import os
+import tempfile
 from datetime import timedelta
 from io import StringIO
 
@@ -81,7 +82,9 @@ def backup():
     backup_data = buffer.getvalue()
     backup_data_bytes = backup_data.encode("utf-8")
 
-    backup_gzipped_path = "/tmp/chesser_dumpdata.json.gz"
+    backup_gzipped_path = os.path.join(
+        tempfile.gettempdir(), "chesser_dumpdata.json.gz"
+    )
     print(f"💾 Compressing dumpdata ➤ {backup_gzipped_path}")
     with gzip.open(backup_gzipped_path, "wb") as f:
         f.write(backup_data_bytes)
