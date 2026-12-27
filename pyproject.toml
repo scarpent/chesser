@@ -38,6 +38,7 @@ dev = [
     "pytest",
     "pytest-cov",
     "pytest-django",
+    "ruff",
     # monitor local static files and restart
     "watchdog",
 ]
@@ -83,3 +84,11 @@ use_parentheses = true
 line_length = 88
 skip = [".venv"]
 known_third_party = ["chess.pgn"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.format]
+# ruff rewrites Python snippets in Markdown, and can break partial ones
+exclude = ["*.md"]
