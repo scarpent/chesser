@@ -154,8 +154,8 @@ def render_variation_line(start: chess.pgn.GameNode) -> str:
         # Once we print a move, continuation is smooth again
         force_number = False
 
-        if cur.comment:
-            parts.append(f"{{{cur.comment.strip()}}}")
+        if cur.comments:
+            parts.append(render_comments(cur))
             # After a comment, black move numbers should restart
             force_number = True
 
@@ -170,8 +170,8 @@ def render_variation_line(start: chess.pgn.GameNode) -> str:
             parts.append(move_token(nb, main.move, main.nags, force_number))
             force_number = False
 
-            if main.comment:
-                parts.append(f"{{{main.comment.strip()}}}")
+            if main.comments:
+                parts.append(render_comments(main))
                 force_number = True
 
             # emit sibling alternatives to that next ply
@@ -187,12 +187,17 @@ def render_variation_line(start: chess.pgn.GameNode) -> str:
     return " ".join(parts).strip()
 
 
+def render_comments(node: chess.pgn.GameNode) -> str:
+    """Render all of a move's comments as one {comment}"""
+    return f"{{{' '.join(node.comments).strip()}}}"
+
+
 def extract_move_text(node: chess.pgn.GameNode) -> str:
     parts: list[str] = []
 
     # 1) comment on the move itself
-    if node.comment:
-        parts.append(f"{{{node.comment.strip()}}}")
+    if node.comments:
+        parts.append(render_comments(node))
 
     # 2) sibling alternatives to THIS move (i.e., other replies at the parent position)
     # attach them to the mainline move only (which is what your loop is iterating)
