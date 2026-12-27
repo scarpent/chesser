@@ -4,7 +4,7 @@ from chesser.tasks import backup_and_upload
 
 
 class Command(BaseCommand):
-    help = "Backup the database and upload to S3"  # noqa: A003
+    help = "Backup the database and upload to S3"
 
     def handle(self, *args, **kwargs):
         success = backup_and_upload()

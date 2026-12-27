@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from datetime import datetime, time, timedelta
-from typing import List
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -35,12 +34,12 @@ def confirm_or_exit(
         raise SystemExit("Aborted.")
 
 
-def slot_schedule(start_dt: datetime, count: int) -> List[datetime]:
+def slot_schedule(start_dt: datetime, count: int) -> list[datetime]:
     """
     Produce `count` datetimes using SLOT_HOURS slots per day, starting at
     the first slot on or after start_dt.
     """
-    out: List[datetime] = []
+    out: list[datetime] = []
     date = start_dt.date()
     slot_idx = next(
         (i for i, h in enumerate(SLOT_HOURS) if h >= start_dt.hour),
@@ -69,7 +68,7 @@ def slot_schedule(start_dt: datetime, count: int) -> List[datetime]:
 
 
 class Command(BaseCommand):
-    help = (  # noqa: A003
+    help = (
         "Reschedule level-8 variations: "
         "preserve current order, spread two per day at 07:00 and 17:00 local."
     )
@@ -117,7 +116,7 @@ class Command(BaseCommand):
 
         dates = slot_schedule(start_dt, count)
 
-        for v, new_dt in zip(variations, dates):
+        for v, new_dt in zip(variations, dates, strict=False):
             old_dt = v.next_review
             if dry_run:
                 self.stdout.write(f"[DRY] #{v.id:<5} {old_dt} → {new_dt}  ({v.title})")

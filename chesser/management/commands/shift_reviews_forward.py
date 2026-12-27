@@ -9,7 +9,7 @@ from chesser.util import END_OF_TIME_DT
 
 class Command(BaseCommand):
     help = """Shift all next_review times forward so that the earliest becomes
-        <now + minutes> (default: 10)"""  # noqa: A003
+        <now + minutes> (default: 10)"""
 
     def add_arguments(self, parser):
         parser.add_argument(

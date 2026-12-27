@@ -66,7 +66,7 @@ fix_notation_game = "1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 g6 6.Be3 Bg7 7.
         ("12. O-OO-O-O13.Bc4", "12.O-O O-O-O 13.Bc4"),
         ("14... O-O15.O-O-O+", "14...O-O 15.O-O-O+"),
         (
-            "1.e4c52.Nf3d63.d4cxd44.Nxd4Nf65.Nc3g66.Be3Bg77.f3Nc68.Qd2O-O9.O-O-Od510.Kb1Nxd411.e5Nf512.exf6Bxf613.Nxd5Qxd514.Qxd5Nxe315.Qd3Nxd116.Qxd1Be617.Bb5a618.Ba4b519.Bb3Bxb320.axb3a521.Ka2a422.b4Rfc823.Ka3Rd824.Qe2Rd525.Rd1Rad826.Rxd5Rxd527.f4h528.g3e629.h3Kg730.c3Kg831.Qe4Kg732.Qe3Kg833.Qb6Kg734.Qc6Rd135.Ka2Rd536.g4hxg437.hxg4Kf838.Kb1Kg739.Kc2Kg840.c4bxc441.b5a342.bxa3c343.b6Rd2+44.Kc1Rb245.b7Bd446.Qc8+Kh747.b8=QBe3+48.Kd1c2+49.Qxc2Rxb850.f5exf551.Qh2+",  # noqa: E501
+            "1.e4c52.Nf3d63.d4cxd44.Nxd4Nf65.Nc3g66.Be3Bg77.f3Nc68.Qd2O-O9.O-O-Od510.Kb1Nxd411.e5Nf512.exf6Bxf613.Nxd5Qxd514.Qxd5Nxe315.Qd3Nxd116.Qxd1Be617.Bb5a618.Ba4b519.Bb3Bxb320.axb3a521.Ka2a422.b4Rfc823.Ka3Rd824.Qe2Rd525.Rd1Rad826.Rxd5Rxd527.f4h528.g3e629.h3Kg730.c3Kg831.Qe4Kg732.Qe3Kg833.Qb6Kg734.Qc6Rd135.Ka2Rd536.g4hxg437.hxg4Kf838.Kb1Kg739.Kc2Kg840.c4bxc441.b5a342.bxa3c343.b6Rd2+44.Kc1Rb245.b7Bd446.Qc8+Kh747.b8=QBe3+48.Kd1c2+49.Qxc2Rxb850.f5exf551.Qh2+",
             fix_notation_game,
         ),
         (fix_notation_game, fix_notation_game),
@@ -82,7 +82,6 @@ fix_notation_game = "1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 g6 6.Be3 Bg7 7.
         ("1.Nfxe5+ Nxe5", "1.Nfxe5+ Nxe5"),
         ("1.Qh4e1", "1.Qh4 e1"),  # or whatever you expect
         ("\n\t 1. e4 \n e5 \t2. Nf3", "1.e4 e5 2.Nf3"),
-        ("1.e4!? e5?! 2.Nf3!!", "1.e4 e5 2.Nf3"),
         ("1.e4!? e5?! 2.Nf3!!", "1.e4 e5 2.Nf3"),
         ("1.e4+?! e5 2.Nf3", "1.e4+ e5 2.Nf3"),
         ("1.e4?!+ e5 2.Nf3!#", "1.e4+ e5 2.Nf3#"),

@@ -15,13 +15,13 @@ def test_get_parsed_moves_from_string():
     assert len(parsed_blocks) == len(expected_types)
     assert all(
         block.type_ == expected
-        for block, expected in zip(parsed_blocks, expected_types)
+        for block, expected in zip(parsed_blocks, expected_types, strict=False)
     ), "Block types should match expected values"
 
     expected_depths = "0 1 1 1 1 1 1 1 0".split()
     assert all(
         block.depth == int(expected)
-        for block, expected in zip(parsed_blocks, expected_depths)
+        for block, expected in zip(parsed_blocks, expected_depths, strict=False)
     ), "Block depths should match expected values"
 
     parsed_blocks = get_parsed_blocks_from_string("(Fabc 1.e4 e5 )")
@@ -47,7 +47,7 @@ def test_get_parsed_moves_from_string():
     ]
     assert all(
         (block.type_, block.depth) == expected
-        for block, expected in zip(parsed_blocks, expected)
+        for block, expected in zip(parsed_blocks, expected, strict=False)
     ), "Block types and depths should match expected values"
 
     # fmt: off

@@ -1,5 +1,5 @@
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
 import nh3
@@ -9,7 +9,7 @@ from django.utils.timezone import localtime
 
 BEGINNING_OF_TIME = 0  # 1970-01-01T00:00:00
 END_OF_TIME = 253402300799
-END_OF_TIME_DT = datetime.fromtimestamp(END_OF_TIME, timezone.utc)
+END_OF_TIME_DT = datetime.fromtimestamp(END_OF_TIME, UTC)
 END_OF_TIME_STR = "9999-12-31T23:59:59+00:00"
 
 # fmt: off
@@ -44,7 +44,7 @@ def decorate_external_links(html: str) -> str:
             return match.group(0)
 
         href = (href_match.group("href") or "").strip().lower()
-        is_external = href.startswith("http://") or href.startswith("https://")
+        is_external = href.startswith(("http://", "https://"))
 
         # Remove any existing rel/target (even though nh3 currently strips them)
         cleaned_attrs = REL_OR_TARGET_RE.sub("", attrs)
@@ -171,7 +171,7 @@ def get_common_move_prefix_html(mainline_moves_str, previous_moves, use_class=Tr
     """
     current_moves = mainline_moves_str.split()
     common_len = 0
-    for a, b in zip(previous_moves, current_moves):
+    for a, b in zip(previous_moves, current_moves, strict=False):
         if a == b:
             common_len += 1
         else:
@@ -230,7 +230,7 @@ def normalize_notation(moves):
         token = re.sub(r"[!?]+", "", token)
         space = "" if token.endswith(".") else " "
         new_string += f"{token}{space}"
-        old_string = old_string[m.end() :].strip()  # noqa: E203
+        old_string = old_string[m.end() :].strip()
 
     return new_string.strip()
 
@@ -313,7 +313,7 @@ def get_move_index_from_fen(fen: str) -> int:
     try:
         fullmove = int(parts[5])
     except ValueError:
-        raise ValueError(f"Invalid fullmove number in FEN: {parts[5]!r}")
+        raise ValueError(f"Invalid fullmove number in FEN: {parts[5]!r}") from None
 
     if fullmove < 1:
         raise ValueError(f"Fullmove number must be >= 1, got {fullmove}")

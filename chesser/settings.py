@@ -17,7 +17,7 @@ def get_local_ip():
         ip = s.getsockname()[0]
         s.close()
         return ip
-    except Exception as e:
+    except OSError as e:
         print(f"Could not determine local IP: {e}")
         return None
 
@@ -72,12 +72,11 @@ if CHESSER_HOST and CHESSER_HOST not in ("localhost", "127.0.0.1"):
 
 INTERNAL_IPS = ["localhost", "127.0.0.1"]
 
-if not IS_HOSTED:
-    # In local dev/demo, allow LAN IP for phone testing, etc.
-    if local_ip := get_local_ip():
-        ALLOWED_HOSTS.append(local_ip)
-        if "runserver" in sys.argv:  # Don't print for short-lived commands
-            print(f"Local LAN access enabled: http://{local_ip}:8000")
+# In local dev/demo, allow LAN IP for phone testing, etc.
+if not IS_HOSTED and (local_ip := get_local_ip()):
+    ALLOWED_HOSTS.append(local_ip)
+    if "runserver" in sys.argv:  # Don't print for short-lived commands
+        print(f"Local LAN access enabled: http://{local_ip}:8000")
 
 # --------------------------------------------------------------------
 # Database
@@ -346,6 +345,6 @@ BACKUP_STARTUP_DELAY_MINUTES = 30
 # customizations without editing committed settings. (See more in
 # local_settings.py.example.)
 try:
-    from .local_settings import *  # noqa: F401, F403
+    from .local_settings import *  # noqa: F403
 except ImportError:
     pass

@@ -7,7 +7,7 @@ from chesser import importer
 
 
 class Command(BaseCommand):
-    help = "Bulk import variations into the database"  # noqa: A003
+    help = "Bulk import variations into the database"
 
     def add_arguments(self, parser):
         parser.add_argument(

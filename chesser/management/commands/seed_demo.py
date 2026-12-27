@@ -19,7 +19,7 @@ DEMO_PASSWORD = "demo"
 
 
 class Command(BaseCommand):
-    help = "Seed demo data (demo mode only)"  # noqa: A003
+    help = "Seed demo data (demo mode only)"
 
     def add_arguments(self, parser):
         parser.add_argument(

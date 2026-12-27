@@ -1,5 +1,5 @@
 import json
-from datetime import timezone as dt_timezone
+from datetime import UTC
 
 import chess
 from django.db import transaction
@@ -67,7 +67,7 @@ def get_utc_datetime(date_string):
     we're doing a timezone-aware conversion from a known format
     """
     if parsed_datetime := parse_datetime(date_string):
-        utc_datetime = parsed_datetime.replace(tzinfo=dt_timezone.utc)
+        utc_datetime = parsed_datetime.replace(tzinfo=UTC)
         return utc_datetime
     else:
         raise ValueError(
@@ -267,7 +267,7 @@ def import_variation(
         print("Not creating QuizResult for updated variation or new level 0 variation")
     elif not variation.quiz_results.first():
         print("Creating QuizResult")
-        passed = False if variation.level == 1 else True
+        passed = variation.level != 1
         level = variation.level - 1 if passed else variation.level
         quiz_result = QuizResult.objects.create(
             variation=variation, passed=passed, level=level
@@ -294,11 +294,11 @@ def validate_mainline_string(sans, mainline_str):
             move = board.parse_san(san)
             board.push(move)
         except ValueError as e:
-            raise ValueError(f"Invalid move '{san}' at index {i}: {e}")
+            raise ValueError(f"Invalid move '{san}' at index {i}: {e}") from e
 
     mainline_sans = util.strip_move_numbers(mainline_str).split()
 
-    for i, (a, b) in enumerate(zip(sans, mainline_sans)):
+    for i, (a, b) in enumerate(zip(sans, mainline_sans, strict=False)):
         if a != b:
             raise ValueError(
                 f"Mainline mismatch at index {i}:\n  sans:      {a},\n  mainline:  {b}"

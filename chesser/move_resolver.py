@@ -2,7 +2,7 @@ import re
 from collections import defaultdict, namedtuple
 from copy import copy
 from dataclasses import dataclass, field
-from typing import Literal, Optional
+from typing import Literal
 
 import chess
 
@@ -50,7 +50,7 @@ class ParsedBlock:
     # to tell us exactly what ply/move we're on; it's possible that after
     # "playing" the SAN, we ended up on a different move number/dots than
     # expected! then we can look at "distance" to see the state of things
-    move_parts_resolved: Optional[MoveParts] = None
+    move_parts_resolved: MoveParts | None = None
     # use distance to make decisions about path and in some cases repair broken subvars
     # AMBIGUOUS means we don't know: maybe we resolved to 1...e5 but only had e5
     raw_to_resolved_distance: int = AMBIGUOUS  # unknown to start
@@ -67,7 +67,7 @@ class ParsedBlock:
 
     @property
     def is_playable(self):
-        if not self.type_ == "move" or self.move_parts_resolved is None:
+        if self.type_ != "move" or self.move_parts_resolved is None:
             return False
 
         assert self.fen != "" if self.move_parts_resolved else "", (
@@ -91,7 +91,7 @@ class ParsedBlock:
 
     @property
     def move_verbose(self):
-        if not self.type_ == "move":
+        if self.type_ != "move":
             return ""
         if self.move_parts_resolved:
             return assemble_move_parts(self.move_parts_resolved)
@@ -275,7 +275,7 @@ class StackFrame:
     # resolved moves AND passed through moves are added here
     resolved_stack: list[ParsedBlock] = field(default_factory=list)
     # make previous move handy for sibling checking
-    board_previous: Optional[chess.Board] = field(init=False)
+    board_previous: chess.Board | None = field(init=False)
 
     def __post_init__(self):
         self.board_previous = self.board.copy()
@@ -292,7 +292,7 @@ class PathFinder:
         blocks: list[ParsedBlock],
         mainline_move_verbose: str,
         board: chess.Board,
-        stats: Optional[ResolveStats] = None,
+        stats: ResolveStats | None = None,
     ):
         self.blocks = blocks
         self.resolved_blocks = []  # "finished" blocks, whether or not truly "resolved"
@@ -322,7 +322,7 @@ class PathFinder:
     def current(self):
         return self.stack[-1]
 
-    def get_next_block(self) -> Optional[ParsedBlock]:
+    def get_next_block(self) -> ParsedBlock | None:
         """
         Returns the next block to be processed, or None if there are no more blocks.
         """
@@ -332,7 +332,7 @@ class PathFinder:
             return None
 
     def handle_start_block(self, block: ParsedBlock):
-        is_fenseq = True if block.fen else False
+        is_fenseq = bool(block.fen)
         if is_fenseq:
             try:
                 chessboard = chess.Board(block.fen)
@@ -373,7 +373,7 @@ class PathFinder:
     def parse_move(
         self,
         block: ParsedBlock,
-        board: Optional[chess.Board] = None,
+        board: chess.Board | None = None,
     ) -> ParsedBlock:
         """
         This is for evaluating moves and should change nothing with
@@ -558,7 +558,7 @@ class PathFinder:
 
     def get_fenseq_restart(
         self, block: ParsedBlock
-    ) -> tuple[Optional[ParsedBlock], Optional[chess.Board]]:
+    ) -> tuple[ParsedBlock | None, chess.Board | None]:
         """
         more of a go for it mode if we're in a fenseq 😈
 
@@ -661,7 +661,7 @@ class PathFinder:
                 self.current.board = pending_board
             return pending_block
 
-    def advance_to_next_block(self, append: Optional[ParsedBlock] = None):
+    def advance_to_next_block(self, append: ParsedBlock | None = None):
         if append:
             self.resolved_blocks.append(append)
 
@@ -791,7 +791,9 @@ class PathFinder:
 
         # ==============================================================================
         """
-        temp_resolved_blocks = [b.move_verbose or b.type_ for b in self.resolved_blocks]  # noqa: E501
+        temp_resolved_blocks = [
+            b.move_verbose or b.type_ for b in self.resolved_blocks
+        ]
         move = Move.objects.get(id=self.mainline_move_id)  # mainline move went away but
             we'll consider some kind of construction like:
 
@@ -1043,7 +1045,7 @@ def extract_ordered_chunks(text: str) -> list[Chunk]:
 
         # Comment end
         elif c == "}" and mode == "comment":
-            chunks.append(Chunk("comment", text[token_start : i + 1]))  # noqa: E203
+            chunks.append(Chunk("comment", text[token_start : i + 1]))
             token_start = None
             mode = "neutral" if paren_depth < 1 else "subvar"
             # Previously was a known unbalanced parens fixer here, removed

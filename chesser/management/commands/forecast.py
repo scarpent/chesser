@@ -11,7 +11,7 @@ from chesser.models import QuizResult, Variation
 
 
 class Command(BaseCommand):
-    help = "Forecast review volume and show historical review stats"  # noqa: A003
+    help = "Forecast review volume and show historical review stats"
 
     def handle(self, *args, **options):
         start_date = datetime.date(2025, 3, 20)

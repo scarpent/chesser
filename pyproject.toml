@@ -26,15 +26,8 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "black",
-    "flake8",
-    "flake8-bugbear",
-    "flake8-builtins",
-    "flake8-commas",
-    "flake8-comprehensions",
     "ipdb",
     "ipython",
-    "isort",
     "pytest",
     "pytest-cov",
     "pytest-django",
@@ -65,25 +58,11 @@ show_missing = true
 skip_covered = true
 sort = "cover"
 
-[tool.black]
-line-length = 88
-target_version = ['py313']
-
 [tool.pyright]
 typeCheckingMode = "basic"
 include = ["."]
 extraPaths = ["."]
 reportAttributeAccessIssue = false
-
-[tool.isort]
-profile = "black"
-multi_line_output = 3
-include_trailing_comma = true
-force_grid_wrap = 0
-use_parentheses = true
-line_length = 88
-skip = [".venv"]
-known_third_party = ["chess.pgn"]
 
 [tool.ruff]
 line-length = 88
@@ -92,3 +71,26 @@ target-version = "py313"
 [tool.ruff.format]
 # ruff rewrites Python snippets in Markdown, and can break partial ones
 exclude = ["*.md"]
+
+[tool.ruff.lint]
+# ruff's defaults, plus these:
+# E/F/W: pycodestyle + pyflakes (flake8); B: bugbear; A: builtins;
+# C4: comprehensions; COM: commas; I: isort; DJ: flake8-django
+extend-select = ["E", "F", "W", "B", "A", "C4", "COM", "I", "DJ"]
+ignore = [
+    "COM812",  # missing trailing comma (conflicts with ruff format)
+    "FLY002",  # "; ".join([...]) (its fix makes one long string)
+    "RUF012",  # mutable class attribute (flags ordinary class-level dicts)
+    "SIM905",  # "a b c".split() (its fix puts long word lists one per line)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/migrations/*" = ["E501"]
+"chesser/admin.py" = ["DJ007"]  # admin forms show every field on purpose
+# one bad move or upload shouldn't stop everything else
+"chesser/move_resolver.py" = ["BLE001"]
+"chesser/tasks.py" = ["BLE001"]
+"chesser/tests/*" = ["TRY004"]  # a failed comparison is an AssertionError
+
+[tool.ruff.lint.isort]
+known-first-party = ["chesser"]

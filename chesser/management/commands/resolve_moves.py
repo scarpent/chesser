@@ -14,7 +14,7 @@ from chesser.serializers import generate_subvariations_html
 
 
 class Command(BaseCommand):
-    help = "Gather basic subvar and fenseq parsing statistics."  # noqa: A003
+    help = "Gather basic subvar and fenseq parsing statistics."
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -75,9 +75,7 @@ class Command(BaseCommand):
             board = chess.Board()
             for move in variation.moves.iterator():  # type: ignore[attr-defined]
                 board.push_san(move.san)  # Mainline moves better be valid
-                if not move.text:
-                    continue
-                elif move_id and move.id != move_id:
+                if not move.text or move_id and move.id != move_id:
                     continue
 
                 chunks = extract_ordered_chunks(move.text)

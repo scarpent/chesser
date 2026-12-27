@@ -174,7 +174,7 @@ def get_shared_dropdown(fen, san, color, shared_move=None) -> list[dict]:
         label = "Unlink shared move" if shared_move else "Shared move not linked"
         dropdown.append({"value": "", "label": label})
 
-    for candidate_id, _ in candidates.items():
+    for candidate_id in candidates:
         label = f"Shared move (#{candidate_id})"
         dropdown.append({"value": str(candidate_id), "label": label})
 
@@ -304,7 +304,7 @@ def normalize_shapes(shapes_str):
         return ""
     try:
         shapes_list = json.loads(shapes_str)
-    except Exception:
+    except (TypeError, ValueError):
         return shapes_str  # fallback: malformed JSON, use as is
 
     shapes_list = sorted(
@@ -708,14 +708,13 @@ def render_start_block(block: ParsedBlock, state: RenderState) -> str:
 def render_end_block(block: ParsedBlock, state: RenderState) -> str:
     """let's try organizing more deeply nested subvariations"""
     html = ""
-    if block.depth > 1:
-        # Check next block context (avoids leaking p tags if subvar is ending)
-        if state.next_type in ["move", "comment"]:
-            if not state.in_paragraph:  # probably already in a paragraph at depth 2
-                html += "<p>"
-                state.in_paragraph = True
-            # depth/emoji for debug/visualization: 🪦{block.depth}</p>
-            html += f'</p><p class="subvar-indent depth-{block.depth - 1}">'
+    # Check next block context (avoids leaking p tags if subvar is ending)
+    if block.depth > 1 and state.next_type in ["move", "comment"]:
+        if not state.in_paragraph:  # probably already in a paragraph at depth 2
+            html += "<p>"
+            state.in_paragraph = True
+        # depth/emoji for debug/visualization: 🪦{block.depth}</p>
+        html += f'</p><p class="subvar-indent depth-{block.depth - 1}">'
 
     # TODO: handle <p></p> case (test_render_end_block has an example)
 
@@ -913,7 +912,7 @@ def chunk_html_for_wrapping(text: str) -> list[str]:
                 pos = match.end()
             else:
                 end_pos = close_pos + len(close_tag)
-                chunks.append(text[match.start() : end_pos])  # noqa: E203
+                chunks.append(text[match.start() : end_pos])
                 pos = end_pos
         else:
             # Stray closing tag? Treat it as-is

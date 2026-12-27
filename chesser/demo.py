@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
 
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect
@@ -82,7 +81,7 @@ DEMO_ENTRIES: list[DemoEntry] = [
 ]
 
 
-def resolve_demo_variations(*, strict: bool = False) -> dict[str, Optional[Variation]]:
+def resolve_demo_variations(*, strict: bool = False) -> dict[str, Variation | None]:
     """
     Resolve demo entries to Variation objects.
 
@@ -94,7 +93,7 @@ def resolve_demo_variations(*, strict: bool = False) -> dict[str, Optional[Varia
 
     If strict=True, raises ValueError if any entry cannot be resolved.
     """
-    resolved: dict[str, Optional[Variation]] = {}
+    resolved: dict[str, Variation | None] = {}
 
     for entry in DEMO_ENTRIES:
         v = Variation.objects.filter(title=entry.title).first()
@@ -191,10 +190,7 @@ def request_wants_json(request: HttpRequest) -> bool:
         return True
 
     content_type = (request.headers.get("Content-Type") or "").lower()
-    if "application/json" in content_type:
-        return True
-
-    return False
+    return "application/json" in content_type
 
 
 def demo_block_response(

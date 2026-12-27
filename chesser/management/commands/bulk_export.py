@@ -10,7 +10,7 @@ from chesser.serializers import bulk_export_json_chunks
 
 
 class Command(BaseCommand):
-    help = "Bulk export all variations as a JSON list (ordered by ID)."  # noqa: A003
+    help = "Bulk export all variations as a JSON list (ordered by ID)."
 
     def add_arguments(self, parser):
         parser.add_argument(

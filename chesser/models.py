@@ -129,7 +129,7 @@ class Variation(models.Model):
 
     @transaction.atomic
     def handle_quiz_result(self, passed):
-        previous_level = self.level if self.level >= 0 else 0
+        previous_level = max(self.level, 0)
         new_level = previous_level + 1 if passed else 1
         self.level = new_level
 
@@ -200,6 +200,10 @@ class QuizResult(models.Model):
     level = models.IntegerField()  # 0 unlearned, 1 first rep. interval, etc
     passed = models.BooleanField(default=False)
 
+    def __str__(self):
+        result = "passed" if self.passed else "failed"
+        return f"Variation {self.variation_id}, level {self.level}: {result}"
+
 
 class AnnotatedMove(models.Model):
     fen = models.CharField(db_index=True)
@@ -250,6 +254,10 @@ class Move(AnnotatedMove):
             f"{self.variation.title} ({self.variation_id}): {self.move_num} {self.san}"
         )
 
+    def save(self, *args, **kwargs):
+        self.clean()
+        super().save(*args, **kwargs)
+
     def clean(self):
         super().clean()
         if self.shared_move_id:
@@ -266,10 +274,6 @@ class Move(AnnotatedMove):
                     f"SharedMove color mismatch: {self.shared_move.opening_color} "
                     f"!= {self.variation.chapter.color}"
                 )
-
-    def save(self, *args, **kwargs):
-        self.clean()
-        super().save(*args, **kwargs)
 
     def get_resolved_field(self, field_name: str) -> str:
         field_defaults = {
@@ -320,7 +324,7 @@ class SharedMove(AnnotatedMove):
             fields = self.fen.split(" ")
             move_number = int(fields[5])
             dots = "." if fields[1] == "b" else "..."
-        except Exception:
+        except (IndexError, ValueError):
             return f"? {self.san}"
 
         return f"{move_number}{dots}{self.san} #{self.id}"

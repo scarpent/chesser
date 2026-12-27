@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable, List, Tuple
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -57,7 +57,7 @@ def _color(s: str, code: str) -> str:
 
 
 def _apply_spans(
-    text: str, spans: Iterable[Tuple[int, int]], *, color_code: str
+    text: str, spans: Iterable[tuple[int, int]], *, color_code: str
 ) -> str:
     """
     Insert ANSI color for multiple spans (assumed non-overlapping, sorted).
@@ -67,7 +67,7 @@ def _apply_spans(
     if not spans:
         return text
 
-    out: List[str] = []
+    out: list[str] = []
     cur = 0
     for a, b in spans:
         if a < cur:
@@ -137,21 +137,18 @@ def _looks_like_chess_token(token: str) -> bool:
     # Require a square digit somewhere soon-ish; this filters "...something"
     # but allows "Bxg5", "h6-h7", "a5", "Nbd7" (contains 7), etc.
     window = t[:10]
-    if not any(ch in "12345678" for ch in window):
-        return False
-
-    return True
+    return any(ch in "12345678" for ch in window)
 
 
 @dataclass(frozen=True)
 class Change:
     old: str
     new: str
-    span_before: Tuple[int, int]  # span of "X..." in BEFORE text
-    span_after: Tuple[int, int]  # span of "X ..." in AFTER text
+    span_before: tuple[int, int]  # span of "X..." in BEFORE text
+    span_after: tuple[int, int]  # span of "X ..." in AFTER text
 
 
-def _find_and_fix(text: str) -> Tuple[str, List[Change], int]:
+def _find_and_fix(text: str) -> tuple[str, list[Change], int]:
     """
     Apply X... -> X ... (only when chessy token follows) until stable or MAX_PASSES.
 
@@ -162,10 +159,10 @@ def _find_and_fix(text: str) -> Tuple[str, List[Change], int]:
         return text, [], 0
 
     current = text
-    all_changes: List[Change] = []
+    all_changes: list[Change] = []
 
     for pass_i in range(1, MAX_PASSES + 1):
-        pending: List[Tuple[int, int, str, str]] = []  # (start, end, old, new)
+        pending: list[tuple[int, int, str, str]] = []  # (start, end, old, new)
 
         for m in _ELLIPSIS_PROSE_RE.finditer(current):
             start = m.start()  # at preceding char
@@ -196,14 +193,13 @@ def _find_and_fix(text: str) -> Tuple[str, List[Change], int]:
 
         # Record spans for highlighting (per pass)
         # Each replacement inserts exactly 1 char (a space).
-        offset = 0
-        for start, end, old, new in sorted(pending, key=lambda x: x[0]):
+        in_order = sorted(pending, key=lambda x: x[0])
+        for offset, (start, end, old, new) in enumerate(in_order):
             span_before = (start, end)
             span_after = (start + offset, start + offset + len(new))
             all_changes.append(
                 Change(old=old, new=new, span_before=span_before, span_after=span_after)
             )
-            offset += 1
 
         current = new_text
 
@@ -214,7 +210,7 @@ def _find_and_fix(text: str) -> Tuple[str, List[Change], int]:
 
 
 class Command(BaseCommand):
-    help = (  # noqa: A003
+    help = (
         "Fix floating ellipsis in Move.text and SharedMove.text: "
         "'play...Nf3' -> 'play ...Nf3' (prose only)."
     )
@@ -234,7 +230,7 @@ class Command(BaseCommand):
         total_subs = 0
         total_updated = 0
 
-        maxed_out: List[Tuple[str, int]] = []  # (label, id)
+        maxed_out: list[tuple[str, int]] = []  # (label, id)
 
         def process_queryset(qs, label: str):
             nonlocal total_objs, total_subs, total_updated

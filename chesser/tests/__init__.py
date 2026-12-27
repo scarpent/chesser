@@ -21,7 +21,7 @@ def assert_equal(expected, actual):
         actual_ = [repr(s) + "\n" for s in actual]
     else:
         raise AssertionError(
-            f"Expected and actual types do not match:\n{repr(expected)}\n{repr(actual)}"
+            f"Expected and actual types do not match:\n{expected!r}\n{actual!r}"
         )
 
     diff_lines = list(
@@ -31,7 +31,7 @@ def assert_equal(expected, actual):
     )
 
     def mark(line):
-        if line.startswith("---") or line.startswith("+++") or line.startswith("@@"):
+        if line.startswith(("---", "+++", "@@")):
             return line
         line = re.sub(r" $", "␣", line)
         return f"{line}│⬅️"
@@ -235,7 +235,8 @@ def assert_expected_fens(boards, blocks, expected_sans):
 
     if move_fens != expected_fens:
         expected_lines = [
-            f"{san:<8} ➤ {fen}" for san, fen in zip(expected_sans, expected_fens)
+            f"{san:<8} ➤ {fen}"
+            for san, fen in zip(expected_sans, expected_fens, strict=False)
         ]
         actual_lines = [
             f"{b.move_verbose:<8} ➤ {b.fen}" for b in blocks if b.type_ == "move"
@@ -263,7 +264,7 @@ def assert_resolved_moves(
     move_str: str,
     move_str_unbalanced: bool = False,
     expected: list[str],
-    expected_fens_san_keys: list[str] = None,
+    expected_fens_san_keys: list[str] | None = None,
 ):
     """
     boards:

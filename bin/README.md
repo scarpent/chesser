@@ -28,7 +28,7 @@ Wipes and recreates the local development database.
 
 ### quickprep.sh
 
-Runs code formatting and linting (black, isort, flake8) across the repo.
+Runs code formatting and linting (ruff) across the repo.
 Useful for cleaning up the working tree before committing; complements
 the pre-commit hook, which enforces the same checks.
 

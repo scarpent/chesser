@@ -1,7 +1,6 @@
 import gzip
 import os
-from datetime import datetime, timedelta
-from datetime import timezone as dt_timezone
+from datetime import UTC, datetime, timedelta
 from unittest import mock
 
 import pytest
@@ -168,7 +167,7 @@ def test_start_scheduler_schedules_two_jobs(
     settings.HEARTBEAT_INTERVAL_HOURS = 6
     settings.BACKUP_INTERVAL_HOURS = 24
 
-    fixed_now = datetime(2026, 1, 17, 12, 0, 0, tzinfo=dt_timezone.utc)
+    fixed_now = datetime(2026, 1, 17, 12, 0, 0, tzinfo=UTC)
     mock_now.return_value = fixed_now
 
     scheduler = mock.Mock()
@@ -216,7 +215,7 @@ def test_backup_and_upload_returns_false_when_s3_not_configured(
 def test_backup_and_upload_uploads_with_datestamped_key(
     mock_now, mock_backup, mock_can_upload, mock_upload, tasks_module
 ):
-    fixed_now = datetime(2026, 1, 17, 1, 2, 3, tzinfo=dt_timezone.utc)
+    fixed_now = datetime(2026, 1, 17, 1, 2, 3, tzinfo=UTC)
     mock_now.return_value = fixed_now
 
     assert tasks_module.backup_and_upload() is True

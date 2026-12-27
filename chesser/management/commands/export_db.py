@@ -6,7 +6,7 @@ from django.core.serializers import serialize
 
 
 class Command(BaseCommand):
-    help = "Export the chesser app data in sorted, consistent format"  # noqa: A003
+    help = "Export the chesser app data in sorted, consistent format"
 
     def add_arguments(self, parser):
         parser.add_argument(

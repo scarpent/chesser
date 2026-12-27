@@ -109,7 +109,7 @@ def get_next_due(variations=None):
 
 
 def trigger_error(request):
-    raise Exception("💣️ test error 🧨")
+    raise RuntimeError("💣️ test error 🧨")
 
 
 @ensure_csrf_cookie
@@ -129,7 +129,8 @@ def review(request, variation_id=None):
                 "quiz_results",
             ),
             pk=variation_id,
-        )  # fmt: on
+        )
+        # fmt: on
 
         # However! We can learn a new variation on demand and make it count
         learn = request.GET.get("learn") == "1"
@@ -397,7 +398,7 @@ class ImportVariationView(View):
             if end_move <= self.incoming_json["start_move"]:
                 raise ValueError("End move must be greater than start move")
         except ValueError as e:
-            raise ValueError(f"Invalid end move: {e}")
+            raise ValueError(f"Invalid end move: {e}") from e
 
         messages.warning(self.request, f"🟡 Discarding moves after {end_move}")
         return end_move
@@ -510,7 +511,7 @@ def clone(request):
         )
 
     diverged_at = None
-    for i, (orig, new) in enumerate(zip(original_sans, new_sans)):
+    for i, (orig, new) in enumerate(zip(original_sans, new_sans, strict=False)):
         if orig != new:
             diverged_at = i
             break
@@ -1416,19 +1417,7 @@ def stats(request):
                     val = f"{data['passed']}/{data['total']} ({pct}%)"
                 else:
                     val = "–"
-                align = (
-                    "right"
-                    if str(val)
-                    .replace("/", "")
-                    .replace("(", "")
-                    .replace(")", "")
-                    .replace("%", "")
-                    .replace(" ", "")
-                    .isdigit()
-                    is False
-                    else "right"
-                )
-                yield f"<td style='padding: 4px; text-align: {align}'>{val}</td>"
+                yield f"<td style='padding: 4px; text-align: right'>{val}</td>"
             yield "</tr>"
 
             current = week_end

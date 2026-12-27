@@ -3,7 +3,6 @@ from __future__ import annotations
 from collections import defaultdict, deque
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
-from typing import Deque, Dict, List
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -14,7 +13,7 @@ from chesser.models import Variation
 
 @dataclass
 class Item:
-    id: int  # noqa: A003
+    id: int
     chapter_id: int
     chapter_title: str
     color: str
@@ -38,7 +37,7 @@ def confirm_or_exit(
         raise SystemExit("Aborted.")
 
 
-def _fetch_ordered_queue(color: str) -> Deque[Item]:
+def _fetch_ordered_queue(color: str) -> deque[Item]:
     """
     Build a per-color queue sorted by chapter title asc, then mainline text length asc.
     Color is stored on Chapter.
@@ -50,7 +49,7 @@ def _fetch_ordered_queue(color: str) -> Deque[Item]:
         .filter(chapter__isnull=False, chapter__color=color)
     )
 
-    rows: List[Item] = []
+    rows: list[Item] = []
     for v in qs:
         rows.append(
             Item(
@@ -66,11 +65,11 @@ def _fetch_ordered_queue(color: str) -> Deque[Item]:
     rows.sort(key=lambda r: (r.chapter_title.lower(), len(r.mainline_moves_str), r.id))
 
     # Round-robin interleave by chapter to avoid draining one chapter at a time
-    by_ch: Dict[int, Deque[Item]] = defaultdict(deque)
+    by_ch: dict[int, deque[Item]] = defaultdict(deque)
     for it in rows:
         by_ch[it.chapter_id].append(it)
 
-    interleaved: Deque[Item] = deque()
+    interleaved: deque[Item] = deque()
     chapter_ids = sorted(
         by_ch.keys(), key=lambda ch: rows[0].chapter_title.lower() if rows else ""
     )
@@ -109,7 +108,7 @@ def compute_start_dt(start_date_str: str | None, hour: int) -> datetime:
     return timezone.make_aware(local_naive, tz)
 
 
-def _evenly_spread_extra(total_days: int, extra_count: int) -> List[bool]:
+def _evenly_spread_extra(total_days: int, extra_count: int) -> list[bool]:
     """
     For i in [0..total_days-1], mark day i as True if it should receive an "extra Black"
     (i.e., 3B/1W instead of 2B/2W). This spreads 'extra_count' days evenly.
@@ -126,7 +125,7 @@ def _evenly_spread_extra(total_days: int, extra_count: int) -> List[bool]:
 
 
 class Command(BaseCommand):
-    help = "Reset all levels to 0 and pre-schedule next_review 4/day, balancing colors so both finish together."  # noqa: E501, A003
+    help = "Reset all levels to 0 and pre-schedule next_review 4/day, balancing colors so both finish together."  # noqa: E501
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -211,10 +210,8 @@ class Command(BaseCommand):
             Variation.objects.active().update(level=0)
 
         # 2) Walk the calendar and assign next_review
-        day = 0
-
         # Helpers to pop N items from a deque
-        def pop_n(q: Deque[Item], n: int) -> List[Item]:
+        def pop_n(q: deque[Item], n: int) -> list[Item]:
             picked = []
             for _ in range(n):
                 if not q:
@@ -224,7 +221,7 @@ class Command(BaseCommand):
 
         # Full 4-item days
         cur_date = start_dt
-        for flag3B in extra_black_flags:
+        for day, flag3B in enumerate(extra_black_flags, start=1):
             want_B = 3 if flag3B else 2
             want_W = per_day - want_B
             take_B = pop_n(blacks, want_B)
@@ -255,7 +252,6 @@ class Command(BaseCommand):
                     next_review=cur_date, level=0
                 )
 
-            day += 1
             cur_date = start_dt + timedelta(days=day)
 
         # Leftover day (0..3)
@@ -264,7 +260,7 @@ class Command(BaseCommand):
             # Prefer to keep color proportions: compute remaining counts
             rB, rW = len(blacks), len(whites)
             # Greedy: fill leftover slots choosing whichever color remains larger
-            picks: List[Item] = []
+            picks: list[Item] = []
             for _ in range(leftover):
                 color_to_take = "Black" if rB > rW else "White"
                 if color_to_take == "Black" and blacks:
