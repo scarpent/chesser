@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("chesser", "0008_move_fen_alter_sharedmove_fen"),
     ]

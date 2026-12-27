@@ -11,7 +11,6 @@ def copy_course_color(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("chesser", "0012_variation_is_intro"),
     ]

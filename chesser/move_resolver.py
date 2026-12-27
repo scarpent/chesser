@@ -62,9 +62,7 @@ class ParsedBlock:
     log: list[str] = field(default_factory=list)
 
     def __str__(self):
-        resolved = (
-            tuple(self.move_parts_resolved) if self.move_parts_resolved else "⛔️"
-        )
+        resolved = tuple(self.move_parts_resolved) if self.move_parts_resolved else "⛔️"
         return f"{self.type_} {self.raw} ➤ {self.display_text} {tuple(self.move_parts_raw)} ➤ {resolved} = {self.raw_to_resolved_distance} {self.fen} D{self.depth} {self.log}"  # noqa: E501
 
     @property
@@ -72,9 +70,9 @@ class ParsedBlock:
         if not self.type_ == "move" or self.move_parts_resolved is None:
             return False
 
-        assert (
-            self.fen != "" if self.move_parts_resolved else ""
-        ), "fen should be set when move_parts_resolved is set"
+        assert self.fen != "" if self.move_parts_resolved else "", (
+            "fen should be set when move_parts_resolved is set"
+        )
 
         return True
 
@@ -513,7 +511,7 @@ class PathFinder:
                 # discard it to make things look cleaner
                 self.stats.sundry["➤ root dupe discarded"] += 1
                 self.attach_log_to_previous_start_block(
-                    "🗑️  Discarding move block same as root: " f"{block.move_parts_raw}"
+                    f"🗑️  Discarding move block same as root: {block.move_parts_raw}"
                 )
                 return True
             else:

@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("chesser", "0015_remove_chapter_course_remove_variation_course_and_more"),
     ]

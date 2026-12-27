@@ -31,7 +31,7 @@ def validate_secret_key(secret_key: str) -> None:
 
     if len(secret_key) < 32:
         raise ValueError(
-            "DJANGO_SECRET_KEY looks too short (<32 chars). " "Use a long random value."
+            "DJANGO_SECRET_KEY looks too short (<32 chars). Use a long random value."
         )
 
 

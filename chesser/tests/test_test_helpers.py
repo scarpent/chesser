@@ -7,9 +7,9 @@ def test_get_parsed_moves_from_string():
         "{argle} ( 1.e4 e5 2.Nf3 {bargle} 2...Nc6 ) {goodbye}"
     )
 
-    assert all(
-        isinstance(block, ParsedBlock) for block in parsed_blocks
-    ), "All blocks should be ParsedBlock instances"
+    assert all(isinstance(block, ParsedBlock) for block in parsed_blocks), (
+        "All blocks should be ParsedBlock instances"
+    )
 
     expected_types = "comment start move move move comment move end comment".split()
     assert len(parsed_blocks) == len(expected_types)

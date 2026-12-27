@@ -15,7 +15,6 @@ def set_empty_strings(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("chesser", "0010_sharedmove_opening_color"),
     ]

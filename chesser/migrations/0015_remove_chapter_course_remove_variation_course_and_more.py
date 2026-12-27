@@ -4,7 +4,6 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("chesser", "0014_remove_variation_unique_moves_string_per_course_and_more"),
     ]

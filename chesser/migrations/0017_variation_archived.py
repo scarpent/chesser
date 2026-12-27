@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("chesser", "0016_alter_variation_mainline_moves_str"),
     ]

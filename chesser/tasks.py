@@ -68,9 +68,7 @@ def upload_to_amazon_s3(local_filepath, s3_object_key, content_type):
         print(f"❌ Error uploading object key {s3_object_key} to S3: {e}", flush=True)
         return False
 
-    print(
-        f"✌️  Uploaded to s3://{os.getenv('AWS_STORAGE_BUCKET_NAME')}/{s3_object_key}"
-    )
+    print(f"✌️  Uploaded to s3://{os.getenv('AWS_STORAGE_BUCKET_NAME')}/{s3_object_key}")
     return True
 
 

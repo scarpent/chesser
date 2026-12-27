@@ -247,8 +247,7 @@ class Move(AnnotatedMove):
 
     def __str__(self):
         return (
-            f"{self.variation.title} ({self.variation_id}): "
-            f"{self.move_num} {self.san}"
+            f"{self.variation.title} ({self.variation_id}): {self.move_num} {self.san}"
         )
 
     def clean(self):
@@ -280,9 +279,9 @@ class Move(AnnotatedMove):
             "alt_fail": "",
             "shapes": "[]",
         }
-        assert (
-            field_name in field_defaults
-        ), f"Field '{field_name}' is not resolvable via shared_move"
+        assert field_name in field_defaults, (
+            f"Field '{field_name}' is not resolvable via shared_move"
+        )
         default = field_defaults[field_name]
 
         if self.shared_move:

@@ -231,9 +231,8 @@ def import_variation(
 
     board = chess.Board(chess.STARTING_FEN)
     for idx, move_import in enumerate(import_data["moves"]):
-
         if end_move and idx >= end_index:
-            print(f'Skipping moves from {move_import["move_num"]}-{move_import["san"]}')
+            print(f"Skipping moves from {move_import['move_num']}-{move_import['san']}")
             break
 
         board.push_san(move_import["san"])

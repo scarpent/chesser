@@ -5,7 +5,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("chesser", "0006_sharedmove_move_shared_move_and_more"),
     ]

@@ -537,7 +537,7 @@ def clone(request):
             "There is nothing new under the sun, nor in the cloned moves... ☀️",
         )
 
-    new_moves_str = " ".join([f'{m["move_num"]}-{m["san"]}' for m in new_moves])
+    new_moves_str = " ".join([f"{m['move_num']}-{m['san']}" for m in new_moves])
     messages.success(
         request, f"🧬 Diverged at index: {diverged_at}, new moves: {new_moves_str}"
     )

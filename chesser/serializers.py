@@ -242,7 +242,6 @@ def serialize_shared_move(
         shapes,
         shared_move_id,
     ), group in grouped.items():
-
         move_data["move_groups"].append(
             {
                 "count": len(group),
