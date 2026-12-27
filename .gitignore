@@ -1,5 +1,6 @@
 .claude
 .coverage
+.venv
 *.pyc
 /temp/
 chesser_cleanup.py

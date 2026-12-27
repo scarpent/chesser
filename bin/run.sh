@@ -3,6 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
+PYTHON="$REPO_ROOT/.venv/bin/python"
 
 # Defaults
 CHESSER_ENV="development"
@@ -61,7 +62,7 @@ export CHESSER_ENV="$CHESSER_ENV"
 
 demo_user_exists() {
   # Inline python avoids noisy shell/shell_plus output and is script-friendly.
-  python - <<'PY' >/dev/null 2>&1
+  "$PYTHON" - <<'PY' >/dev/null 2>&1
 import os, django, sys
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "chesser.settings")
@@ -82,12 +83,12 @@ echo "  🔌 http://0.0.0.0:$PORT"
 echo -e "  👀 watchmedo: static/, templates/, chesser/\n"
 
 if [[ "$CHESSER_ENV" == "demo" ]]; then
-  python "$REPO_ROOT/manage.py" migrate --noinput
+  "$PYTHON" "$REPO_ROOT/manage.py" migrate --noinput
   if demo_user_exists; then
     echo "🧪 Demo user exists; skipping seed_demo"
   else
     echo "🧪 Seeding demo data"
-    python "$REPO_ROOT/manage.py" seed_demo
+    "$PYTHON" "$REPO_ROOT/manage.py" seed_demo
   fi
 fi
 
@@ -100,7 +101,7 @@ fi
 
 # Disable Django autoreloader; watchmedo handles restarts
 
-watchmedo auto-restart \
+"$PYTHON" -m watchdog.watchmedo auto-restart \
   --directory=static \
   --directory=templates \
   --directory=chesser \
@@ -109,6 +110,6 @@ watchmedo auto-restart \
   -- bash -c "
     export DEBUG=$DEBUG
     export CHESSER_ENV=$CHESSER_ENV
-    python \"$REPO_ROOT/manage.py\" collectstatic --noinput &&
-    CHESSER_START_SCHEDULER=false python \"$REPO_ROOT/manage.py\" runserver --noreload --nostatic 0.0.0.0:$PORT
+    \"$PYTHON\" \"$REPO_ROOT/manage.py\" collectstatic --noinput &&
+    CHESSER_START_SCHEDULER=false \"$PYTHON\" \"$REPO_ROOT/manage.py\" runserver --noreload --nostatic 0.0.0.0:$PORT
   "

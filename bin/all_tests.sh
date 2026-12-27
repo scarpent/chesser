@@ -9,7 +9,7 @@ js_status=$?
 
 echo ""
 echo "=== Python tests ==="
-pytest "$REPO_ROOT"
+uv run --project "$REPO_ROOT" pytest "$REPO_ROOT"
 py_status=$?
 
 if [ $js_status -ne 0 ] || [ $py_status -ne 0 ]; then

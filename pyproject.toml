@@ -1,3 +1,69 @@
+[project]
+name = "chesser"
+version = "0.1.0"
+description = "Manage and practice a chess opening repertoire"
+requires-python = ">=3.13"
+dependencies = [
+    "django",
+    "dj-database-url",
+    "django-extensions",
+    "djangoql",
+    # postgres
+    "psycopg[binary]",
+    # for serving production
+    "gunicorn",
+    # for static files
+    "whitenoise",
+    # for backups to amazon s3
+    "boto3",
+    # advanced python scheduler for backups
+    "apscheduler",
+    # html sanitizer (0.2.19 changed to url_schemes= clean attrib)
+    "nh3>=0.2.19",
+    # https://github.com/niklasf/python-chess/ (2.0 changed comment to comments)
+    "chess>=2",
+]
+
+[dependency-groups]
+dev = [
+    "black",
+    "flake8",
+    "flake8-bugbear",
+    "flake8-builtins",
+    "flake8-commas",
+    "flake8-comprehensions",
+    "ipdb",
+    "ipython",
+    "isort",
+    "pytest",
+    "pytest-cov",
+    "pytest-django",
+    # monitor local static files and restart
+    "watchdog",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "chesser.settings"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+norecursedirs = [".*", "__pycache__", "ve"]
+addopts = "--cov=. --cov-report=term-missing -q --color=yes --no-cov-on-fail --cov-branch --verbose --cov-report=lcov:lcov.info"
+markers = ["slow: marks tests as slow (deselect with '-m \"not slow\"')"]
+
+[tool.coverage.run]
+omit = [
+    "*/migrations/*.py",
+    "*/asgi.py",
+    "*/wsgi.py",
+    "*/get_noto_emoji.py",
+    "*/manage.py",
+    "*/chesser_cleanup.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+sort = "cover"
+
 [tool.black]
 line-length = 88
 target_version = ['py313']
@@ -17,6 +83,3 @@ use_parentheses = true
 line_length = 88
 skip = [".venv"]
 known_third_party = ["chess.pgn"]
-
-[tool.pip-tools]
-strip_extras = true

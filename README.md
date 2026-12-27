@@ -139,9 +139,10 @@ Review session stats are somewhat sticky. You can leave an active session and co
 
 Mac-centric but we can make things more agnostic as needed.
 
-- venv
-- install requirements
-- run.sh
+- install [uv](https://docs.astral.sh/uv/)
+- `uv sync` (makes `.venv` and installs everything)
+- `bin/run.sh`, or `bin/run.sh -d` for demo mode
+- `uv lock --upgrade` updates the packages
 - ...detailed instructions to follow...
 
 ## Railway

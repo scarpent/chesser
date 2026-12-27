@@ -5,6 +5,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
+PYTHON="$REPO_ROOT/.venv/bin/python"
 
 DB_FILE="$REPO_ROOT/data/chesser.sqlite3"
 
@@ -21,7 +22,7 @@ if [ "$confirm" != "yes" ]; then
 fi
 
 echo "💥 Flushing dev database..."
-"$REPO_ROOT/manage.py" flush --no-input
+"$PYTHON" "$REPO_ROOT/manage.py" flush --no-input
 
 echo "✅ Database reset!"
 
@@ -45,8 +46,8 @@ read -p "🚀 Load it? (yes/no) " confirm
 if [ "$confirm" != "yes" ]; then
   echo "👍️ Not loading from backup"
 else
-  "$REPO_ROOT/manage.py" loaddata "$DB_BACKUP" --verbosity 3
+  "$PYTHON" "$REPO_ROOT/manage.py" loaddata "$DB_BACKUP" --verbosity 3
 fi
 
 echo "🦸‍♀️ Creating superuser..."
-"$REPO_ROOT/manage.py" createsuperuser
+"$PYTHON" "$REPO_ROOT/manage.py" createsuperuser
